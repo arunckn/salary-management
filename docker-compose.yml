@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-change-me-in-production-0123456789abcdef0123456789abcdef}
+      SEED_ON_BOOT: if_empty
+      CORS_ORIGINS: http://localhost:8080
+    volumes:
+      - db-data:/rails/storage
+    healthcheck:
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://localhost:3000/up')).is_a?(Net::HTTPSuccess)"]
+      interval: 10s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:

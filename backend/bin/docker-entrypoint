@@ -1,0 +1,10 @@
+#!/bin/bash -e
+# Prepare the database and seed it on first boot (or every boot if SEED_ON_BOOT=always).
+if [ "$1" = "bin/rails" ] && [ "$2" = "server" ]; then
+  bin/rails db:prepare
+  if [ "${SEED_ON_BOOT:-if_empty}" = "always" ] || \
+     { [ "${SEED_ON_BOOT:-if_empty}" = "if_empty" ] && [ "$(bin/rails runner 'print Employee.count')" = "0" ]; }; then
+    bin/rails db:seed
+  fi
+fi
+exec "$@"
