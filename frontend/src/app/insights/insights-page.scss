@@ -1,0 +1,165 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+
+  &.compact {
+    padding: 0 16px;
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface);
+  box-shadow: var(--mat-sys-level1);
+
+  .compact & {
+    box-shadow: none;
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.value {
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+
+  &.small {
+    font-size: 16px;
+  }
+}
+
+.block {
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+
+  h2 {
+    margin: 0;
+    padding: 16px 16px 0;
+    font: var(--mat-sys-title-large);
+  }
+
+  h3 {
+    margin: 24px 16px 8px;
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-right: 16px;
+
+  h2 {
+    padding-bottom: 0;
+  }
+
+  mat-form-field {
+    width: 240px;
+    margin-top: 12px;
+  }
+}
+
+.hint {
+  margin: 4px 16px 8px;
+}
+
+.progress-slot {
+  height: 4px;
+  margin: 8px 0;
+}
+
+.table-scroll {
+  max-height: 420px;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.clickable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container);
+  }
+
+  &.selected {
+    background: var(--mat-sys-primary-container);
+  }
+}
+
+.bar-cell {
+  position: relative;
+  min-width: 200px;
+
+  .bar {
+    position: absolute;
+    left: 0;
+    top: 25%;
+    height: 50%;
+    border-radius: 0 6px 6px 0;
+    background: color-mix(in srgb, var(--mat-sys-primary) 22%, transparent);
+  }
+
+  span {
+    position: relative;
+    padding-left: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.strong {
+  font-weight: 500;
+}
+
+.job-lookup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  mat-form-field {
+    width: 280px;
+  }
+}
+
+.job-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .value {
+    display: block;
+  }
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}

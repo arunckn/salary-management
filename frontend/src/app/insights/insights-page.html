@@ -1,0 +1,240 @@
+<header class="page-header">
+  <div>
+    <h1>Salary insights</h1>
+    <p>All salaries are annual gross, normalised to USD.</p>
+  </div>
+</header>
+
+@if (error(); as message) {
+  <div class="error" role="alert"><mat-icon>error_outline</mat-icon> {{ message }}</div>
+}
+
+@if (overview(); as o) {
+  <section class="stats" aria-label="Organisation overview">
+    <div class="stat">
+      <span class="label">Employees</span>
+      <span class="value">{{ o.headcount | number }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Countries</span>
+      <span class="value">{{ o.country_count }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Annual payroll</span>
+      <span class="value">{{ o.total_payroll | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Average salary</span>
+      <span class="value">{{ o.average | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+    </div>
+    <div class="stat">
+      <span class="label" matTooltip="Half of employees earn less than this">Median salary</span>
+      <span class="value">{{ o.median | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+    </div>
+  </section>
+
+  <section class="surface block">
+    <h2>Pay by country</h2>
+    <p class="muted hint">Select a row to drill into that country.</p>
+    <div class="table-scroll">
+      <table mat-table [dataSource]="o.countries" aria-label="Pay by country">
+        <ng-container matColumnDef="country">
+          <th mat-header-cell *matHeaderCellDef>Country</th>
+          <td mat-cell *matCellDef="let r">{{ r.country }}</td>
+        </ng-container>
+        <ng-container matColumnDef="headcount">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Headcount</th>
+          <td mat-cell *matCellDef="let r" class="numeric">{{ r.headcount | number }}</td>
+        </ng-container>
+        <ng-container matColumnDef="min">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Min</th>
+          <td mat-cell *matCellDef="let r" class="numeric">{{ r.min | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="average">
+          <th mat-header-cell *matHeaderCellDef>Average</th>
+          <td mat-cell *matCellDef="let r" class="bar-cell">
+            <div class="bar" [style.width]="barWidth(r.average)"></div>
+            <span>{{ r.average | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="max">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Max</th>
+          <td mat-cell *matCellDef="let r" class="numeric">{{ r.max | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="total_payroll">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Annual payroll</th>
+          <td mat-cell *matCellDef="let r" class="numeric">{{ r.total_payroll | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="countryColumns; sticky: true"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: countryColumns"
+          class="clickable"
+          [class.selected]="row.country === selectedCountry()"
+          (click)="selectCountry(row.country)"
+          (keydown.enter)="selectCountry(row.country)"
+          tabindex="0"
+        ></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="surface block" aria-label="Country details">
+    <div class="block-header">
+      <h2>Country details</h2>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Country</mat-label>
+        <mat-select [value]="selectedCountry()" (selectionChange)="selectCountry($event.value)">
+          @for (c of o.countries; track c.country) {
+            <mat-option [value]="c.country">{{ c.country }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="progress-slot">
+      @if (loadingCountry()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </div>
+
+    @if (country(); as c) {
+      <div class="stats compact">
+        <div class="stat">
+          <span class="label">Minimum</span>
+          <span class="value">{{ c.min | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Average</span>
+          <span class="value">{{ c.average | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Median</span>
+          <span class="value">{{ c.median | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Maximum</span>
+          <span class="value">{{ c.max | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        </div>
+        <div class="stat">
+          <span class="label" matTooltip="The middle 50% of employees earn within this range">Middle 50%</span>
+          <span class="value small">
+            {{ c.p25 | currency: 'USD' : 'symbol' : '1.0-0' }} – {{ c.p75 | currency: 'USD' : 'symbol' : '1.0-0' }}
+          </span>
+        </div>
+        <div class="stat">
+          <span class="label">Headcount</span>
+          <span class="value">{{ c.headcount | number }}</span>
+        </div>
+      </div>
+
+      <div class="job-lookup">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Job title in {{ c.country }}</mat-label>
+          <mat-select [value]="selectedJobTitle()" (selectionChange)="selectJobTitle($event.value)">
+            @for (j of c.by_job_title; track j.job_title) {
+              <mat-option [value]="j.job_title">{{ j.job_title }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (jobTitle(); as j) {
+          <div class="job-result" data-testid="job-title-result">
+            <div>
+              <span class="label">Average {{ j.job_title }} salary</span>
+              <span class="value">{{ j.average | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+            </div>
+            <div class="muted">
+              {{ j.headcount | number }} {{ j.headcount === 1 ? 'person' : 'people' }} ·
+              range {{ j.min | currency: 'USD' : 'symbol' : '1.0-0' }} – {{ j.max | currency: 'USD' : 'symbol' : '1.0-0' }} ·
+              median {{ j.median | currency: 'USD' : 'symbol' : '1.0-0' }}
+            </div>
+            @if (j.difference_from_country_average_pct !== null) {
+              <div
+                [class.positive]="j.difference_from_country_average_pct >= 0"
+                [class.negative]="j.difference_from_country_average_pct < 0"
+              >
+                {{ j.difference_from_country_average_pct > 0 ? '+' : '' }}{{ j.difference_from_country_average_pct }}% vs
+                {{ c.country }} average ({{ j.country_average | currency: 'USD' : 'symbol' : '1.0-0' }})
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="muted">Pick a job title to see its average salary in {{ c.country }}.</p>
+        }
+      </div>
+
+      <h3>Average salary by job title</h3>
+      <div class="table-scroll">
+        <table mat-table [dataSource]="c.by_job_title" aria-label="Average salary by job title">
+          <ng-container matColumnDef="job_title">
+            <th mat-header-cell *matHeaderCellDef>Job title</th>
+            <td mat-cell *matCellDef="let r">{{ r.job_title }}</td>
+          </ng-container>
+          <ng-container matColumnDef="headcount">
+            <th mat-header-cell *matHeaderCellDef class="numeric">Headcount</th>
+            <td mat-cell *matCellDef="let r" class="numeric">{{ r.headcount | number }}</td>
+          </ng-container>
+          <ng-container matColumnDef="min">
+            <th mat-header-cell *matHeaderCellDef class="numeric">Min</th>
+            <td mat-cell *matCellDef="let r" class="numeric">{{ r.min | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="average">
+            <th mat-header-cell *matHeaderCellDef class="numeric">Average</th>
+            <td mat-cell *matCellDef="let r" class="numeric strong">{{ r.average | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="max">
+            <th mat-header-cell *matHeaderCellDef class="numeric">Max</th>
+            <td mat-cell *matCellDef="let r" class="numeric">{{ r.max | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="vs_country">
+            <th mat-header-cell *matHeaderCellDef class="numeric">vs. country avg</th>
+            <td mat-cell *matCellDef="let r" class="numeric">
+              @let diff = relativeTo(r.average, c.average);
+              @if (diff !== null) {
+                <span [class.positive]="diff >= 0" [class.negative]="diff < 0">
+                  {{ diff > 0 ? '+' : '' }}{{ diff | percent: '1.0-1' }}
+                </span>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="jobTitleColumns; sticky: true"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: jobTitleColumns"
+            class="clickable"
+            [class.selected]="row.job_title === selectedJobTitle()"
+            (click)="selectJobTitle(row.job_title)"
+          ></tr>
+        </table>
+      </div>
+
+      <h3>By department</h3>
+      <table mat-table [dataSource]="c.by_department" aria-label="Salary by department">
+        <ng-container matColumnDef="department">
+          <th mat-header-cell *matHeaderCellDef>Department</th>
+          <td mat-cell *matCellDef="let r">{{ r.department }}</td>
+        </ng-container>
+        <ng-container matColumnDef="headcount">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Headcount</th>
+          <td mat-cell *matCellDef="let r" class="numeric">{{ r.headcount | number }}</td>
+        </ng-container>
+        <ng-container matColumnDef="average">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Average</th>
+          <td mat-cell *matCellDef="let r" class="numeric">{{ r.average | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="total_payroll">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Annual payroll</th>
+          <td mat-cell *matCellDef="let r" class="numeric">{{ r.total_payroll | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="departmentColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: departmentColumns"></tr>
+      </table>
+    }
+  </section>
+} @else if (!error()) {
+  <mat-progress-bar mode="indeterminate" />
+}
