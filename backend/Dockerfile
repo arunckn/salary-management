@@ -2,7 +2,7 @@
 FROM ruby:3.3-slim AS base
 WORKDIR /rails
 ENV RAILS_ENV=production \
-    BUNDLE_DEPLOYMENT=0 \
+    BUNDLE_DEPLOYMENT=1 \
     BUNDLE_WITHOUT="development:test" \
     BUNDLE_PATH=/usr/local/bundle
 
