@@ -59,7 +59,7 @@ COUNT=50000 SEED=7 bin/rails db:seed
 Names are built from `db/seed_data/first_names.txt` × `last_names.txt`.
 The seeder builds plain hashes and writes them with `insert_all` in batches of
 2,000 inside one transaction — generating 10k rows takes ~70 ms in Ruby and the
-whole seed runs in about a second. See [docs/PLAN.md](docs/PLAN.md#seeding-performance).
+whole seed runs in ~1.1 s (measured). See [docs/PLAN.md](docs/PLAN.md#seeding-performance).
 
 ## Tests
 

@@ -20,7 +20,18 @@ review; the agent planned, wrote code and ran checks.
      speed (~70 ms), email uniqueness and validity, and country distribution.
      This caught a real bug — name files containing non-ASCII names
      (`Müller`, `Chloé`) failed to read without an explicit UTF-8 encoding.
-   - Ruby files were syntax-checked (`ruby -c`).
+   - Backend: the full RSpec suite (60 examples) passes, repeated with random
+     ordering; every endpoint was smoke-tested against a server with 10k
+     seeded rows; the seed was timed at ~1.1 s for 10,000 employees.
+   - The UI was screenshotted against the live API.
+
+   Running for real surfaced three issues that reading the code did not:
+   1. `db:prepare` seeds a freshly created database, so 10k rows leaked into
+      the test DB → `db/seeds.rb` now skips the test environment.
+   2. Bundler resolved `json` 3.x, which removed the `quirks_mode` option that
+      ActiveSupport 8.0 still passes → pinned `json ~> 2.10`.
+   3. Icons and Roboto were loaded from Google Fonts and broke on restricted
+      networks → fonts are now bundled via npm.
 
 ## Example prompts
 
