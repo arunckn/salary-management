@@ -6,6 +6,8 @@ gem "rails", "~> 8.0.0"
 gem "sqlite3", ">= 2.1"
 gem "puma", ">= 6.0"
 gem "rack-cors"
+# json 3.x removed `quirks_mode`, which ActiveSupport 8.0 still passes.
+gem "json", "~> 2.10"
 gem "bootsnap", require: false
 gem "tzinfo-data", platforms: %i[windows jruby]
 
