@@ -7,6 +7,8 @@ A minimal but complete salary management tool for an HR Manager in a
 - **Frontend:** Angular 22 + Angular Material
 - **Tests:** RSpec (backend), Vitest via Angular CLI (frontend)
 
+🎥 **Demo video:** [Watch on Google Drive](https://drive.google.com/file/d/16uC4RGpV09HmlIU1dIqmuSQdU4aZaj5s/view?usp=sharing)
+
 ## Features
 
 **Employees**
